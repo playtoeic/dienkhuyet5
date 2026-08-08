@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Điền Khuyết 5 - PLAYTOEIC</title>
+    <style>
+        :root {
+            --peach: #ffb7b2;
+            --dark-peach: #ff8b94;
+            --black: #1a1a1a;
+            --gray: #2d2d2d;
+            --white: #ffffff;
+            --bright-green: #00ff00;
+            --red: #ff6b6b;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .master-audio-container {
+            background-color: var(--dark-peach);
+            padding: 5px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        #masterAudio {
+            width: 80%;
+            height: 30px;
+        }
+
+        .master-audio-container span {
+            color: var(--black);
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        header {
+            background-color: var(--black);
+            color: var(--peach);
+            padding: 1rem;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--peach);
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .word-bank-column {
+            flex: 1;
+            background-color: var(--gray);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+            border: 2px solid var(--peach);
+        }
+
+        .word-group h3 {
+            color: var(--peach);
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255,183,178,0.3);
+            text-transform: uppercase;
+        }
+
+        .words-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .draggable-word {
+            background-color: var(--peach);
+            color: var(--black);
+            padding: 5px 10px;
+            border-radius: 12px;
+            cursor: grab;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .draggable-word.used {
+            opacity: 0.2;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        .content-column {
+            flex: 2.5;
+            overflow-y: auto;
+            padding-right: 15px;
+        }
+
+        .exercise-block {
+            background-color: var(--gray);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 8px solid var(--peach);
+        }
+
+        .dialogue-section { margin-bottom: 25px; }
+
+        .dialogue-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            color: var(--peach);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .play-btn {
+            background-color: var(--peach);
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .line { margin-bottom: 6px; line-height: 1.5; font-size: 0.95rem; }
+        .speaker { font-weight: bold; color: var(--peach); min-width: 45px; display: inline-block; }
+
+        .drop-zone {
+            display: inline-block;
+            min-width: 80px;
+            border-bottom: 2px dashed var(--peach);
+            text-align: center;
+            margin: 0 4px;
+            height: 20px;
+            vertical-align: bottom;
+            transition: color 0.3s;
+        }
+
+        .drop-zone.correct { 
+            color: var(--bright-green);
+            border-bottom: 2px solid var(--bright-green); 
+            font-weight: bold; 
+            text-shadow: none;
+        }
+
+        .drop-zone.wrong { border-bottom: 2px solid var(--red); animation: shake 0.3s; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--peach); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="master-audio-container">
+    <span>AUDIO PLAYER:</span>
+    <audio id="masterAudio" controls src="https://res.cloudinary.com/do9hddivz/video/upload/v1774352502/dk6_vsyfp8.mp3"></audio>
+</div>
+
+<header>ĐIỀN KHUYẾT 5 - PLAYTOEIC</header>
+
+<div class="main-layout">
+    <aside class="word-bank-column" id="wordBank"></aside>
+    <main class="content-column" id="exerciseContent"></main>
+</div>
+
+<script>
+    const rawWordList = [
+        "Oliver", "cheese", "should", "cheeses", "mentioned", "example",
+        "selling", "easily", "manager", "tickets", "Tickets", "quickly",
+        "regional", "Everyone", "available", "payment", "agreeing", "annual",
+        "brings", "children's", "invitations", "computer", "Matteo", "promote",
+        "service", "They're", "cleaning", "several", "Facility", "televisions",
+        "market", "that's", "provide", "unfortunately", "yourself", "remove",
+        "haven't", "together", "thought", "business", "second", "noticed",
+        "business", "probably", "nearly", "Actually", "morning", "couldn't",
+        "double-checked", "controller", "problem", "You've", "office", "Complex",
+        "because", "shutting", "apartment", "installed", "morning", "tonight",
+        "Jasper", "discuss", "understand", "snowmobile", "renting", "because",
+        "increased", "inventory", "expressed", "skills", "program", "more-experienced",
+        "afraid", "long-time", "explain", "employees", "recorded", "capture",
+        "without", "Suresh", "flight", "Chicago", "information", "Chicago",
+        "community", "getting", "garden", "About", "people", "About",
+        "parking", "easily", "updating", "finally", "department's", "station",
+        "station", "they'd", "possible", "estimates"
+    ];
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    const data = [
+        { title: "32 - 34", start: 5, end: 36, lines: [
+            { s: "W", t: "Hey, (1)_______ Did you see the focus group results for 32 our new spicy cheddar (2)_______ Everyone really liked it.", a: ["Oliver","cheese"] },
+            { s: "M", t: "Yes. It (3)_______ be a great addition to our company's line of (4)_______", a: ["should","cheeses"] },
+            { s: "W", t: "Several people (5)_______ that they'd like to use it in recipes—to add to sauces, for (6)_______", a: ["mentioned","example"] },
+            { s: "M", t: "So maybe we should consider (7)_______ a shredded version that would melt (8)_______ when cooked.", a: ["selling","easily"] },
+            { s: "W", t: "I'm sure we could do that. 34 I'll get in touch with the production (9)_______ with that request.", a: ["manager"] }
+        ]},
+        { title: "35 - 37", start: 77, end: 108.9, lines: [
+            { s: "M", t: "Hi, 35 I'm calling to book three (10)_______ for this Thursday's tennis match. Are there any seats left?", a: ["tickets"] },
+            { s: "W", t: "Just a few! (11)_______ for Thursday's match have been selling (12)_______", a: ["Tickets","quickly"] },
+            { s: "M", t: "I'm not surprised! After all, 36 Ife Rotini won the (13)_______ championship tournament last month. (14)_______ wants to see her play after her incredible performance. What seats are (15)_______", a: ["regional","Everyone","available"] },
+            { s: "W", t: "Well, there's only one group of three seats together. 37 Advance (16)_______ is required to hold them.", a: ["payment"] }
+        ]},
+        { title: "38 - 40", start: 148, end: 173, lines: [
+            { s: "W", t: "Thanks for (17)_______ to help me organize the library's (18)_______ fund-raising dinner, Klaus. We hope the event (19)_______ in enough money to expand our (20)_______ book section.", a: ["agreeing","annual","brings","children's"] },
+            { s: "M", t: "What task would you like me to start with?", a: [] },
+            { s: "W", t: "Well, I could use some help sending out the (21)_______", a: ["invitations"] },
+            { s: "M", t: "OK, I can take care of that. 40.Is there a list of attendees available?", a: [] },
+            { s: "W", t: "It's in my (22)_______ files. 40.I'll e-mail it to you.", a: ["computer"] }
+        ]},
+        { title: "41 - 43", start: 214.7, end: 250, lines: [
+            { s: "W", t: "Hey, Brian and (23)_______ 41 I found some great pens to give away at the community festival to (24)_______ our business.", a: ["Matteo","promote"] },
+            { s: "M1", t: "Great. Can we put our cleaning (25)_______ logo on them?", a: ["service"] },
+            { s: "W", t: "Yes, for no extra charge. And they're biodegradable. 42 (26)_______ made from paper.", a: ["They're"] },
+            { s: "M2", t: "So when we hand them out, we can mention that.", a: [] },
+            { s: "M1", t: "As well as talk about the organic (27)_______ supplies our company uses.", a: ["cleaning"] },
+            { s: "W", t: "OK. 43 I'll go ahead and order (28)_______ cases.", a: ["several"] }
+        ]},
+        { title: "44 - 46", start: 281, end: 322, lines: [
+            { s: "W", t: "Jamestown Recycling (29)_______ How can I help you?", a: ["Facility"] },
+            { s: "M", t: "Hi. I'm preparing to move soon, and 45 I have some electronics, such as (30)_______ and computers, that I'd like to get rid of before I put my house on the (31)_______ My friend mentioned you might take them.", a: ["televisions","market"] },
+            { s: "W", t: "Yes, (32)_______ right. We'll take all electronics.", a: ["that's"] },
+            { s: "M", t: "Great. I just have one question. Do you (33)_______ a pickup service?", a: ["provide"] },
+            { s: "W", t: "No, (34)_______ you'll have to bring everything here (35)_______ However, 46 on our Web site we list a number of companies that can (36)_______ and dispose of the items for you.", a: ["unfortunately","yourself","remove"] }
+        ]},
+        { title: "47 - 49", start: 360, end: 398, lines: [
+            { s: "M", t: "Zaina! What a surprise! 47 I (37)_______ seen you since we took that class for business owners (38)_______ last year. How are you?", a: ["haven't","together"] },
+            { s: "W", t: "Great, thanks. I was just in the neighborhood and 48 (39)_______ I'd stop in for a cookie or a piece of cake. You have so many delicious baked goods here.", a: ["thought"] },
+            { s: "M", t: "Thank you! It's been a good year for (40)_______ I'm even considering opening a (41)_______ location.", a: ["business","second"] },
+            { s: "W", t: "Really? Well, I (42)_______ that Sunnyvale Restaurant went out of (43)_______ and the building's up for lease. 49 It's very close to the local university. You'd (44)_______ get a lot of walk-in customers.", a: ["noticed","business","probably"] }
+        ]},
+        { title: "50 - 52", start: 438, end: 475, lines: [
+            { s: "W", t: "Hi, Koji. 50 I think our new video game is (45)_______ ready to be released. Are you aware of any improvements that need to be made before then?", a: ["nearly"] },
+            { s: "M", t: "(46)_______ 51 I just finished testing the game this (47)_______ I found a problem in the third stage of the game. There were a few times when my character (48)_______ move.", a: ["Actually","morning","couldn't"] },
+            { s: "W", t: "Oh, that's strange!", a: [] },
+            { s: "M", t: "I (49)_______ the problem using a different (50)_______ The same issue came up.", a: ["double-checked","controller"] },
+            { s: "W", t: "Oh. 52 I think Pauline had a similar (51)_______ with a game she tested. Maybe you should ask her about it.", a: ["problem"] }
+        ]},
+        { title: "53 - 55", start: 512, end: 547, lines: [
+            { s: "M", t: "(52)_______ reached the maintenance (53)_______ at Hillview Apartment (54)_______", a: ["You've","office","Complex"] },
+            { s: "W", t: "Hi. This is Palavi Sen from unit 35B . 54 I'm calling (55)_______ the new thermostat in my apartment isn't working. It keeps (56)_______ off and turning on randomly, so my (57)_______ is getting cold.", a: ["because","shutting","apartment"] },
+            { s: "M", t: "When did this issue start?", a: [] },
+            { s: "W", t: "A few hours ago. The thermostat was just (58)_______ yesterday.", a: ["installed"] },
+            { s: "M", t: "OK, 55 I can come and take a look at it tomorrow (59)_______", a: ["morning"] },
+            { s: "W", t: "But it's supposed to be below freezing (60)_______", a: ["tonight"] }
+        ]},
+        { title: "56 - 58", start: 592, end: 624, lines: [
+            { s: "W", t: "Good morning! Welcome to (61)_______ Bank.", a: ["Jasper"] },
+            { s: "M1", t: "Thanks for meeting with us to (62)_______ a loan for our business.", a: ["discuss"] },
+            { s: "W", t: "Why don't you tell me more about your business? I (63)_______ it's a repair shop?", a: ["understand"] },
+            { s: "M2", t: "Well, ten years ago, we opened as a (64)_______ repair shop, but after a few years, 57 we also started (65)_______ out snowmobiles and other sports equipment.", a: ["snowmobile","renting"] },
+            { s: "M1", t: "Yes, and 58 (66)_______ winter tourism has (67)_______ recently, we'd like to expand our space so that we can carry more (68)_______", a: ["because","increased","inventory"] }
+        ]},
+        { title: "59 - 61", start: 664, end: 707, lines: [
+            { s: "M", t: "Many of our factory workers have (69)_______ interest in upgrading their (70)_______ 59 I'd like to implement a peer-training (71)_______ where learners shadow (72)_______ employees and observe how they do their jobs.", a: ["expressed","skills","program","more-experienced"] },
+            { s: "W", t: "I'm (73)_______ that might become a burden for our (74)_______ employees. 60 They'll have to slow down their work to (75)_______ what they're doing.", a: ["afraid","long-time","explain"] },
+            { s: "M", t: "What if we videotaped experienced (76)_______ doing specific tasks? High-quality video can be (77)_______ and edited with a smartphone.", a: ["employees","recorded"] },
+            { s: "W", t: "I like that idea. It would allow us to (78)_______ our workers' expertise (79)_______ slowing down the production line.", a: ["capture","without"] }
+        ]},
+        { title: "62 - 64", start: 751, end: 781, lines: [
+            { s: "W", t: "Hi, (80)_______ 62 I’m at the airport waiting for my (81)_______ I want to meet with a potential investor while I’m in (82)_______ Her name’s Marta Gomez. I can send you her contact (83)_______", a: ["Suresh","flight","Chicago","information"] },
+            { s: "M", t: "OK. 63 Which day would you prefer to meet with her?", a: [] },
+            { s: "W", t: "How about right after my meeting with the (84)_______ staff?", a: ["Chicago"] },
+            { s: "M", t: "OK. By the way, 64 did you see that our company won an award for our contributions to the (85)_______ It was just announced this morning.", a: ["community"] }
+        ]},
+        { title: "65 - 67", start: 828.9, end: 867, lines: [
+            { s: "M", t: "Marion, 65 we keep (86)_______ calls from people who want to visit the botanical (87)_______ but can't find parking information. Isn't it on our Web site?", a: ["getting","garden"] },
+            { s: "W", t: "It is, but you have to click on the (88)_______ Us\" page and scroll to the bottom of that page. Maybe (89)_______ don't see it.", a: ["About","people"] },
+            { s: "M", t: "Oh, 66 I think we should move that information from the (90)_______ Us\" page and make a separate page for directions and (91)_______ information. That way, people can find it more (92)_______", a: ["About","parking","easily"] },
+            { s: "W", t: "I'd be happy to make that change. But 67 we're in the middle of (93)_______ our software, so it'll have to wait until Monday.", a: ["updating"] }
+        ]},
+        { title: "68 - 70", start: 915, end: 945.5, lines: [
+            { s: "M", t: "Good news! 68 We have (94)_______ received the go-ahead for our (95)_______ project to install bicycle racks at the train (96)_______ downtown.", a: ["finally","department's","station"] },
+            { s: "W", t: "At last! So, now we need to decide where to place the racks. How about by the (97)_______ entrance?", a: ["station"] },
+            { s: "M", t: "Hmm. If we asked riders, 69 I bet (98)_______ say that the most convenient spot is as close to the platform as (99)_______", a: ["they'd","possible"] },
+            { s: "W", t: "Let's do that. 70 I'll contact some companies for (100)_______", a: ["estimates"] }
+        ]}
+    ];
+
+    function init() {
+        const bank = document.getElementById('wordBank');
+        const content = document.getElementById('exerciseContent');
+        const masterAudio = document.getElementById('masterAudio');
+
+        for(let i=0; i<rawWordList.length; i+=30) {
+            const group = document.createElement('div');
+            group.className = 'word-group';
+            group.innerHTML = `<h3>NHÓM ${Math.floor(i/30)+1}</h3><div class="words-container"></div>`;
+            const container = group.querySelector('.words-container');
+            
+            let subList = rawWordList.slice(i, i+30);
+            shuffleArray(subList);
+
+            subList.forEach(w => {
+                const el = document.createElement('div');
+                el.className = 'draggable-word';
+                el.draggable = true;
+                el.innerText = w;
+                el.id = `word-${Math.random().toString(36).substr(2, 9)}`;
+                el.ondragstart = (e) => e.dataTransfer.setData("text", `${w}|${el.id}`);
+                container.appendChild(el);
+            });
+            bank.appendChild(group);
+        }
+
+        data.forEach(part => {
+            const block = document.createElement('div');
+            block.className = 'exercise-block';
+            let linesHtml = part.lines.map(line => {
+                let currentAnswers = Array.isArray(line.a) ? [...line.a] : [line.a];
+                let text = line.t.replace(/_______/g, () => {
+                    const ans = currentAnswers.shift();
+                    return `<span class="drop-zone" data-answer="${ans}"></span>`;
+                });
+                return `<div class="line"><span class="speaker">${line.s}:</span> ${text}</div>`;
+            }).join('');
+
+            block.innerHTML = `
+                <div class="dialogue-header">
+                    <button class="play-btn" data-start="${part.start}" data-end="${part.end}">▶</button>
+                    <span class="section-title">Đoạn ${part.title}</span>
+                </div>
+                ${linesHtml}
+            `;
+            content.appendChild(block);
+        });
+
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.ondragover = (e) => e.preventDefault();
+            zone.ondrop = (e) => {
+                const [word, elId] = e.dataTransfer.getData("text").split("|");
+                if (word === zone.dataset.answer) {
+                    zone.innerText = word;
+                    zone.className = 'drop-zone correct';
+                    document.getElementById(elId).classList.add('used');
+                } else {
+                    zone.classList.add('wrong');
+                    setTimeout(() => zone.classList.remove('wrong'), 500);
+                }
+            };
+        });
+
+        document.querySelectorAll('.play-btn').forEach(btn => {
+            btn.onclick = () => {
+                const start = parseFloat(btn.dataset.start);
+                const end = parseFloat(btn.dataset.end);
+
+                const playSegment = () => {
+                    masterAudio.currentTime = start;
+                    masterAudio.play();
+
+                    const checkTime = () => {
+                        if (masterAudio.currentTime >= end) {
+                            masterAudio.pause();
+                            masterAudio.removeEventListener('timeupdate', checkTime);
+                        }
+                    };
+                    masterAudio.addEventListener('timeupdate', checkTime);
+                };
+
+                if (masterAudio.readyState >= 1) {
+                    playSegment();
+                } else {
+                    masterAudio.addEventListener('loadedmetadata', playSegment, { once: true });
+                }
+            };
+        });
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
